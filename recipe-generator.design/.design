@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "id": "page-index",
+      "type": "page",
+      "name": "菜谱生成器",
+      "title": "AI 菜谱生成器",
+      "version": 1,
+      "createdAt": 1786539000,
+      "canvasData": {
+        "group": 1,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 900,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-124fdcd4",
+          "measuredAt": 1786540657024
+        },
+        "x": 0,
+        "y": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/index.html"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "designLibrary": {
+      "name": "Apple",
+      "id": "dl_builtin_apple",
+      "version": 0,
+      "scope": "built-in-global",
+      "path": "/Users/lames/.trae-cn/design_libraries/Apple",
+      "versionSource": "metadata.json"
+    }
+  }
+}

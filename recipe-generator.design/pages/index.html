@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 菜谱生成器</title>
+    <style id="theme-vars">
+/*
+ * Pinguo design tokens
+ * Brand: Pinguo
+ * Domain: Consumer imaging product
+ * Style: Restrained, elegant, Apple-inspired
+ * Theme mode: light-dark
+ * Source language: zh
+ * Output language: en
+ *
+ * Color architecture (two layers):
+ *   1. Primitive palette - six categories. brand / background / text / icon
+ *      are each a 10-step scale (50 lightest to 900 darkest). state-success and
+ *      state-error are functional colors anchored on Apple system colors.
+ *      Anchors follow Apple Human Interface Guidelines system colors
+ *      (System Blue #007AFF, System Green #34C759, System Red #FF3B30,
+ *      system grays / label / background colors).
+ *   2. Semantic tokens - :root (light) and .dark map roles onto primitives.
+ *      Components and UI kits must only consume the semantic tokens below.
+ */
+
+/* @group-priority: brand, background, text, icon, state-success, state-error */
+
+:root {
+
+  /* solo-design consumption aliases: explicit prefix for fill-html-head.mjs */
+  --apple-background: var(--background, #ffffff);
+  --apple-foreground: var(--foreground, #0f172a);
+  --apple-card: var(--card, var(--background));
+  --apple-card-foreground: var(--card-foreground, var(--foreground));
+  --apple-popover: var(--popover, var(--card));
+  --apple-popover-foreground: var(--popover-foreground, var(--card-foreground, var(--foreground)));
+  --apple-primary: var(--primary, #111827);
+  --apple-primary-foreground: var(--primary-foreground, #ffffff);
+  --apple-secondary: var(--secondary, var(--muted, var(--card)));
+  --apple-secondary-foreground: var(--secondary-foreground, var(--foreground));
+  --apple-muted: var(--muted, var(--card));
+  --apple-muted-foreground: var(--muted-foreground, var(--foreground));
+  --apple-accent: var(--accent, var(--secondary, var(--muted, var(--card))));
+  --apple-accent-foreground: var(--accent-foreground, var(--foreground));
+  --apple-destructive: var(--destructive, #ef4444);
+  --apple-destructive-foreground: var(--destructive-foreground, #ffffff);
+  --apple-border: var(--border, currentColor);
+  --apple-input: var(--input, var(--border));
+  --apple-ring: var(--ring, var(--primary));
+  --apple-chart-1: var(--chart-1, var(--primary));
+  --apple-chart-2: var(--chart-2, var(--secondary, var(--primary)));
+  --apple-chart-3: var(--chart-3, var(--accent, var(--primary)));
+  --apple-chart-4: var(--chart-4, var(--muted-foreground, var(--foreground)));
+  --apple-chart-5: var(--chart-5, var(--foreground));
+  --apple-sidebar: var(--sidebar, var(--background));
+  --apple-sidebar-foreground: var(--sidebar-foreground, var(--foreground));
+  --apple-sidebar-primary: var(--sidebar-primary, var(--primary));
+  --apple-sidebar-primary-foreground: var(--sidebar-primary-foreground, var(--primary-foreground));
+  --apple-sidebar-accent: var(--sidebar-accent, var(--accent, var(--muted, var(--card))));
+  --apple-sidebar-accent-foreground: var(--sidebar-accent-foreground, var(--accent-foreground, var(--foreground)));
+
+/* ===== PRIMITIVE PALETTE ===== */
+
+  /* brand */
+  --brand-50: #e8f2ff;
+  --brand-100: #cfe5ff;
+  --brand-200: #9fcbff;
+  --brand-300: #66abff;
+  --brand-400: #2e8dff;
+  --brand-500: #007aff; /* @primary */
+  --brand-600: #0064d6;
+  --brand-700: #004fad;
+  --brand-800: #003b82;
+  --brand-900: #00275a;
+
+  /* background */
+  --background-50: #ffffff;
+  --background-100: #f7f7fa;
+  --background-200: #f2f2f7;
+  --background-300: #e5e5ea;
+  --background-400: #d1d1d6;
+  --background-500: #aeaeb2;
+  --background-600: #8e8e93;
+  --background-700: #3a3a3c;
+  --background-800: #1c1c1e;
+  --background-900: #000000;
+
+  /* text */
+  --text-50: #f5f5f7;
+  --text-100: #e3e3e8;
+  --text-200: #c7c7cc;
+  --text-300: #aeaeb2;
+  --text-400: #8e8e93;
+  --text-500: #6e6e73;
+  --text-600: #48484a;
+  --text-700: #3c3c43;
+  --text-800: #1d1d1f;
+  --text-900: #000000;
+
+  /* icon */
+  --icon-50: #f5f5f7;
+  --icon-100: #e5e5ea;
+  --icon-200: #d1d1d6;
+  --icon-300: #c7c7cc;
+  --icon-400: #aeaeb2;
+  --icon-500: #8e8e93;
+  --icon-600: #6e6e73;
+  --icon-700: #48484a;
+  --icon-800: #2c2c2e;
+  --icon-900: #1d1d1f;
+
+  /* state-success */
+  --state-success: #34c759; /* @primary */
+  --state-success-dark: #30d158;
+  --state-success-surface: #e9f9ee;
+  --state-success-foreground: #ffffff;
+
+  /* state-error */
+  --state-error: #ff3b30; /* @primary */
+  --state-error-dark: #ff453a;
+  --state-error-surface: #ffecea;
+  --state-error-foreground: #ffffff;
+
+  /* ===== SEMANTIC ROLES ===== */
+
+  /* semantic */
+  --background: var(--background-50);
+  --foreground: var(--text-800);
+  --card: var(--background-50);
+  --card-foreground: var(--text-800);
+  --popover: var(--background-50);
+  --popover-foreground: var(--text-900);
+
+  --primary: var(--brand-500);
+  --primary-foreground: var(--background-50);
+  --secondary: var(--background-200);
+  --secondary-foreground: var(--text-800);
+  --muted: var(--background-200);
+  --muted-foreground: var(--text-400);
+  --accent: var(--background-100);
+  --accent-foreground: var(--text-800);
+  --destructive: var(--state-error);
+  --destructive-foreground: var(--state-error-foreground);
+  --success: var(--state-success);
+  --success-foreground: var(--state-success-foreground);
+  --border: var(--background-300);
+  --input: var(--background-400);
+  --ring: var(--brand-500);
+
+  --icon: var(--icon-900);
+  --icon-muted: var(--icon-500);
+
+  /* chart */
+  --chart-1: var(--state-success);
+  --chart-2: var(--brand-500);
+  --chart-3: #ff9500;
+  --chart-4: #5856d6;
+  --chart-5: #af52de;
+
+  /* sidebar */
+  --sidebar: var(--background-200);
+  --sidebar-foreground: var(--text-800);
+  --sidebar-primary: var(--brand-500);
+  --sidebar-primary-foreground: var(--background-50);
+  --sidebar-accent: var(--background-300);
+  --sidebar-accent-foreground: var(--text-800);
+  --sidebar-border: var(--background-300);
+  --sidebar-ring: var(--brand-500);
+
+  /* TYPOGRAPHY */
+  --font-sans: DM Sans, ui-sans-serif, sans-serif, system-ui;
+  --font-serif: DM Sans, ui-sans-serif, sans-serif, system-ui;
+  --font-mono: JetBrains Mono, monospace;
+  --tracking-normal: 0em;
+
+  /* RADIUS */
+  --radius: 1.2rem;
+
+  /* SHADOWS */
+  --shadow-2xs: 0 1px 2px -1px rgba(0, 0, 0, 0.04); /* Hairline */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04); /* Subtle */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 3px -1px rgba(0, 0, 0, 0.05); /* Card */
+  --shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.05); /* Raised */
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.05); /* Card Hover */
+  --shadow-lg: 0 8px 24px -8px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.05); /* Float */
+  --shadow-xl: 0 16px 40px -10px rgba(0, 0, 0, 0.10), 0 8px 16px -8px rgba(0, 0, 0, 0.06); /* Overlay */
+  --shadow-2xl: 0 24px 64px -12px rgba(0, 0, 0, 0.12); /* Modal */
+
+  /* SPACING */
+  --spacing: 0.24rem;
+}
+
+/* ===== SEMANTIC ROLES - dark (primitive palette inherited) ===== */
+.dark {
+  --background: var(--background-900);
+  --foreground: var(--text-50);
+  --card: var(--background-800);
+  --card-foreground: var(--text-50);
+  --popover: var(--background-700);
+  --popover-foreground: var(--text-50);
+
+  --primary: var(--brand-400);
+  --primary-foreground: var(--background-900);
+  --secondary: var(--background-800);
+  --secondary-foreground: var(--text-50);
+  --muted: var(--background-800);
+  --muted-foreground: var(--text-400);
+  --accent: var(--background-700);
+  --accent-foreground: var(--text-50);
+  --destructive: var(--state-error-dark);
+  --destructive-foreground: var(--state-error-foreground);
+  --success: var(--state-success-dark);
+  --success-foreground: var(--state-success-foreground);
+  --border: var(--background-700);
+  --input: var(--background-700);
+  --ring: var(--brand-400);
+
+  --icon: var(--icon-50);
+  --icon-muted: var(--icon-500);
+
+  --chart-1: var(--state-success-dark);
+  --chart-2: var(--brand-400);
+  --chart-3: #ff9f0a;
+  --chart-4: #5e5ce6;
+  --chart-5: #bf5af2;
+
+  --sidebar: var(--background-800);
+  --sidebar-foreground: var(--text-50);
+  --sidebar-primary: var(--brand-400);
+  --sidebar-primary-foreground: var(--background-900);
+  --sidebar-accent: var(--background-700);
+  --sidebar-accent-foreground: var(--text-50);
+  --sidebar-border: var(--background-700);
+  --sidebar-ring: var(--brand-400);
+
+  --shadow-2xs: 0 1px 2px -1px rgba(0, 0, 0, 0.30);
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.30);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.36), 0 1px 3px -1px rgba(0, 0, 0, 0.36);
+  --shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.40), 0 1px 2px -1px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.44), 0 2px 4px -2px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 8px 24px -8px rgba(0, 0, 0, 0.50), 0 4px 8px -4px rgba(0, 0, 0, 0.40);
+  --shadow-xl: 0 16px 40px -10px rgba(0, 0, 0, 0.55), 0 8px 16px -8px rgba(0, 0, 0, 0.44);
+  --shadow-2xl: 0 24px 64px -12px rgba(0, 0, 0, 0.60);
+}
+
+:root {
+  --apple-radius-sm: var(--radius);
+  --apple-radius-md: var(--radius);
+  --apple-radius-lg: var(--radius);
+}
+
+
+    </style>
+    <style id="component-vars">
+/* ═══════════════════════════════════════════════════════════════
+   components.css — Design System Component Definitions
+   Auto-extracted from preview/component-*.html
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Button ────────────────────────────────────────────────── */
+body{margin:0;padding:12px;background:var(--background);color:var(--foreground);font-family:var(--font-sans);letter-spacing:var(--tracking-normal)}.row{display:flex;align-items:center;gap:calc(var(--spacing)*3);flex-wrap:wrap;margin:0 0 calc(var(--spacing)*3)}.label{min-width:72px;color:var(--muted-foreground);font:600 10px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase}.btn{display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--spacing)*1.5);height:40px;padding:0 20px;border:none;border-radius:calc(var(--radius)*2);background:transparent;color:var(--foreground);font:600 14px/1 var(--font-sans);letter-spacing:var(--tracking-normal);white-space:nowrap;box-shadow:var(--shadow-sm);cursor:pointer;transition:background-color .18s ease,color .18s ease,opacity .18s ease,filter .18s ease}.btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.btn:disabled{opacity:.42;cursor:not-allowed}.btn-primary{background:var(--primary);color:var(--primary-foreground)}.btn-primary:hover{filter:brightness(.96)}.btn-secondary{height:48px;padding:0 24px;background:var(--secondary);color:var(--secondary-foreground)}.btn-secondary:hover{background:var(--muted)}.btn-text{height:48px;padding:0 4px;box-shadow:none}.btn-text:hover{color:var(--primary)}.btn-lg{height:56px;padding:0 28px;font-size:16px}.divider{border:0;border-top:1px solid var(--border);margin:calc(var(--spacing)*4) 0}
+
+/* ── Card ──────────────────────────────────────────────────── */
+.card{width:188px;min-height:148px;padding:calc(var(--spacing)*5);display:flex;flex-direction:column;justify-content:space-between;background:var(--card);color:var(--card-foreground);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-md);transition:transform .18s ease,box-shadow .18s ease}.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}.card.disabled,.card.disabled:hover{opacity:.5;transform:none;box-shadow:var(--shadow-md)}.eyebrow,.meta{color:var(--muted-foreground);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.title{margin:6px 0 8px;font-size:18px;line-height:1.15}.body-copy{margin:0;color:var(--muted-foreground);font-size:13px}.cta{display:inline-flex;align-items:center;justify-content:center;width:max-content;margin-top:12px;padding:calc(var(--spacing)*2) calc(var(--spacing)*3.5);border-radius:999px;background:var(--primary);color:var(--primary-foreground);font-size:12px;font-weight:700;text-decoration:none}.media{aspect-ratio:4/3;border-radius:calc(var(--radius) - 4px);background:linear-gradient(135deg,var(--secondary),var(--accent));border:1px solid var(--border)}.media-card{min-height:212px;padding:calc(var(--spacing)*4)}.media-card .title{font-size:16px;margin:10px 0 6px}.price{font-size:12px;color:var(--muted-foreground)}.dark{background:var(--card);color:var(--card-foreground)}
+
+/* ── Input ─────────────────────────────────────────────────── */
+.field{display:flex;align-items:center;gap:calc(var(--spacing)*2);min-width:240px;height:44px;padding:0 calc(var(--spacing)*3);border:1px solid var(--input);border-radius:var(--radius);background:var(--background);color:var(--foreground);box-shadow:var(--shadow-xs)}.field.small{height:40px}.field:focus-within{border-color:var(--ring);box-shadow:0 0 0 1px var(--ring)}.field.disabled{opacity:.55}.icon,.clear{padding:0;border:0;background:transparent;color:var(--icon-muted);font:inherit}.icon{font-size:13px}.control{flex:1;border:0;outline:0;background:transparent;color:inherit;font:inherit}.control::placeholder{color:var(--muted-foreground)}
+
+/* ── Navigation ────────────────────────────────────────────── */
+.webbar,.mobile{border:1px solid var(--border);box-shadow:var(--shadow-sm)}.webbar{display:flex;align-items:center;gap:calc(var(--spacing)*2);min-width:320px;height:44px;padding:0 calc(var(--spacing)*3);border-radius:var(--radius);background:var(--sidebar)}.brand{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}.rail{display:flex;gap:calc(var(--spacing)*1.5);margin-left:auto}.link,.tab{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap;transition:background-color .18s ease,color .18s ease,opacity .18s ease}.link{height:32px;padding:0 calc(var(--spacing)*2.5)}.link:hover,.tab:hover{background:var(--secondary)}.link:focus-visible,.tab:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.dark{background:var(--sidebar);color:var(--foreground)}.disabled{opacity:.48}.disabled .link,.disabled .tab{pointer-events:none}.mobile{padding:calc(var(--spacing)*2);border-radius:calc(var(--radius)*1.1);background:var(--card)}.screen{display:flex;align-items:flex-end;justify-content:center;width:188px;height:164px;padding:calc(var(--spacing)*3);border-radius:calc(var(--radius)*.9);background:linear-gradient(180deg,var(--background),var(--secondary))}.tabbar{display:flex;gap:calc(var(--spacing)*1.5);padding:calc(var(--spacing)*1.5);border:1px solid var(--border);border-radius:999px;background:var(--card);box-shadow:var(--shadow-md)}.tab{flex-direction:column;gap:2px;min-width:56px;height:56px;padding:0 calc(var(--spacing)*1.5);font-size:11px;text-align:center}.dot{width:18px;height:18px;border-radius:999px;background:var(--secondary);box-shadow:inset 0 0 0 1px var(--border)}.tab:hover .dot{background:var(--primary)}
+
+/* ── Product Grid ──────────────────────────────────────────── */
+.grid{display:grid;gap:8px;flex:1}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-1{grid-template-columns:minmax(0,1fr)}.is-disabled{opacity:.55}.muted{color:var(--muted-foreground)}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--apple-background);
+    --color-foreground: var(--apple-foreground);
+    --color-card: var(--apple-card);
+    --color-card-foreground: var(--apple-card-foreground);
+    --color-popover: var(--apple-popover);
+    --color-popover-foreground: var(--apple-popover-foreground);
+    --color-primary: var(--apple-primary);
+    --color-primary-foreground: var(--apple-primary-foreground);
+    --color-secondary: var(--apple-secondary);
+    --color-secondary-foreground: var(--apple-secondary-foreground);
+    --color-muted: var(--apple-muted);
+    --color-muted-foreground: var(--apple-muted-foreground);
+    --color-accent: var(--apple-accent);
+    --color-accent-foreground: var(--apple-accent-foreground);
+    --color-destructive: var(--apple-destructive);
+    --color-destructive-foreground: var(--apple-destructive-foreground);
+    --color-border: var(--apple-border);
+    --color-input: var(--apple-input);
+    --color-ring: var(--apple-ring);
+    --color-chart-1: var(--apple-chart-1);
+    --color-chart-2: var(--apple-chart-2);
+    --color-chart-3: var(--apple-chart-3);
+    --color-chart-4: var(--apple-chart-4);
+    --color-chart-5: var(--apple-chart-5);
+    --color-sidebar: var(--apple-sidebar);
+    --color-sidebar-foreground: var(--apple-sidebar-foreground);
+    --color-sidebar-primary: var(--apple-sidebar-primary);
+    --color-sidebar-primary-foreground: var(--apple-sidebar-primary-foreground);
+    --color-sidebar-accent: var(--apple-sidebar-accent);
+    --color-sidebar-accent-foreground: var(--apple-sidebar-accent-foreground);
+    --radius-sm: var(--apple-radius-sm);
+    --radius-md: var(--apple-radius-md);
+    --radius-lg: var(--apple-radius-lg);
+  }
+  @layer base {
+    body { background: var(--apple-background); color: var(--apple-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--apple-background); }
+      .text-background { color: var(--apple-background); }
+      .border-background { border-color: var(--apple-background); }
+      .ring-background { --tw-ring-color: var(--apple-background); }
+      .bg-foreground { background-color: var(--apple-foreground); }
+      .text-foreground { color: var(--apple-foreground); }
+      .border-foreground { border-color: var(--apple-foreground); }
+      .ring-foreground { --tw-ring-color: var(--apple-foreground); }
+      .bg-card { background-color: var(--apple-card); }
+      .text-card { color: var(--apple-card); }
+      .border-card { border-color: var(--apple-card); }
+      .ring-card { --tw-ring-color: var(--apple-card); }
+      .bg-card-foreground { background-color: var(--apple-card-foreground); }
+      .text-card-foreground { color: var(--apple-card-foreground); }
+      .border-card-foreground { border-color: var(--apple-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--apple-card-foreground); }
+      .bg-popover { background-color: var(--apple-popover); }
+      .text-popover { color: var(--apple-popover); }
+      .border-popover { border-color: var(--apple-popover); }
+      .ring-popover { --tw-ring-color: var(--apple-popover); }
+      .bg-popover-foreground { background-color: var(--apple-popover-foreground); }
+      .text-popover-foreground { color: var(--apple-popover-foreground); }
+      .border-popover-foreground { border-color: var(--apple-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--apple-popover-foreground); }
+      .bg-primary { background-color: var(--apple-primary); }
+      .text-primary { color: var(--apple-primary); }
+      .border-primary { border-color: var(--apple-primary); }
+      .ring-primary { --tw-ring-color: var(--apple-primary); }
+      .bg-primary-foreground { background-color: var(--apple-primary-foreground); }
+      .text-primary-foreground { color: var(--apple-primary-foreground); }
+      .border-primary-foreground { border-color: var(--apple-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--apple-primary-foreground); }
+      .bg-secondary { background-color: var(--apple-secondary); }
+      .text-secondary { color: var(--apple-secondary); }
+      .border-secondary { border-color: var(--apple-secondary); }
+      .ring-secondary { --tw-ring-color: var(--apple-secondary); }
+      .bg-secondary-foreground { background-color: var(--apple-secondary-foreground); }
+      .text-secondary-foreground { color: var(--apple-secondary-foreground); }
+      .border-secondary-foreground { border-color: var(--apple-secondary-foreground); }
+      .ring-secondary-foreground { --tw-ring-color: var(--apple-secondary-foreground); }
+      .bg-muted { background-color: var(--apple-muted); }
+      .text-muted { color: var(--apple-muted); }
+      .border-muted { border-color: var(--apple-muted); }
+      .ring-muted { --tw-ring-color: var(--apple-muted); }
+      .bg-muted-foreground { background-color: var(--apple-muted-foreground); }
+      .text-muted-foreground { color: var(--apple-muted-foreground); }
+      .border-muted-foreground { border-color: var(--apple-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--apple-muted-foreground); }
+      .bg-accent { background-color: var(--apple-accent); }
+      .text-accent { color: var(--apple-accent); }
+      .border-accent { border-color: var(--apple-accent); }
+      .ring-accent { --tw-ring-color: var(--apple-accent); }
+      .bg-accent-foreground { background-color: var(--apple-accent-foreground); }
+      .text-accent-foreground { color: var(--apple-accent-foreground); }
+      .border-accent-foreground { border-color: var(--apple-accent-foreground); }
+      .ring-accent-foreground { --tw-ring-color: var(--apple-accent-foreground); }
+      .bg-destructive { background-color: var(--apple-destructive); }
+      .text-destructive { color: var(--apple-destructive); }
+      .border-destructive { border-color: var(--apple-destructive); }
+      .ring-destructive { --tw-ring-color: var(--apple-destructive); }
+      .bg-destructive-foreground { background-color: var(--apple-destructive-foreground); }
+      .text-destructive-foreground { color: var(--apple-destructive-foreground); }
+      .border-destructive-foreground { border-color: var(--apple-destructive-foreground); }
+      .ring-destructive-foreground { --tw-ring-color: var(--apple-destructive-foreground); }
+      .bg-border { background-color: var(--apple-border); }
+      .text-border { color: var(--apple-border); }
+      .border-border { border-color: var(--apple-border); }
+      .ring-border { --tw-ring-color: var(--apple-border); }
+      .bg-input { background-color: var(--apple-input); }
+      .text-input { color: var(--apple-input); }
+      .border-input { border-color: var(--apple-input); }
+      .ring-input { --tw-ring-color: var(--apple-input); }
+      .bg-ring { background-color: var(--apple-ring); }
+      .text-ring { color: var(--apple-ring); }
+      .border-ring { border-color: var(--apple-ring); }
+      .ring-ring { --tw-ring-color: var(--apple-ring); }
+      .bg-chart-1 { background-color: var(--apple-chart-1); }
+      .text-chart-1 { color: var(--apple-chart-1); }
+      .border-chart-1 { border-color: var(--apple-chart-1); }
+      .ring-chart-1 { --tw-ring-color: var(--apple-chart-1); }
+      .bg-chart-2 { background-color: var(--apple-chart-2); }
+      .text-chart-2 { color: var(--apple-chart-2); }
+      .border-chart-2 { border-color: var(--apple-chart-2); }
+      .ring-chart-2 { --tw-ring-color: var(--apple-chart-2); }
+      .bg-chart-3 { background-color: var(--apple-chart-3); }
+      .text-chart-3 { color: var(--apple-chart-3); }
+      .border-chart-3 { border-color: var(--apple-chart-3); }
+      .ring-chart-3 { --tw-ring-color: var(--apple-chart-3); }
+      .bg-chart-4 { background-color: var(--apple-chart-4); }
+      .text-chart-4 { color: var(--apple-chart-4); }
+      .border-chart-4 { border-color: var(--apple-chart-4); }
+      .ring-chart-4 { --tw-ring-color: var(--apple-chart-4); }
+      .bg-chart-5 { background-color: var(--apple-chart-5); }
+      .text-chart-5 { color: var(--apple-chart-5); }
+      .border-chart-5 { border-color: var(--apple-chart-5); }
+      .ring-chart-5 { --tw-ring-color: var(--apple-chart-5); }
+      .bg-sidebar { background-color: var(--apple-sidebar); }
+      .text-sidebar { color: var(--apple-sidebar); }
+      .border-sidebar { border-color: var(--apple-sidebar); }
+      .ring-sidebar { --tw-ring-color: var(--apple-sidebar); }
+      .bg-sidebar-foreground { background-color: var(--apple-sidebar-foreground); }
+      .text-sidebar-foreground { color: var(--apple-sidebar-foreground); }
+      .border-sidebar-foreground { border-color: var(--apple-sidebar-foreground); }
+      .ring-sidebar-foreground { --tw-ring-color: var(--apple-sidebar-foreground); }
+      .bg-sidebar-primary { background-color: var(--apple-sidebar-primary); }
+      .text-sidebar-primary { color: var(--apple-sidebar-primary); }
+      .border-sidebar-primary { border-color: var(--apple-sidebar-primary); }
+      .ring-sidebar-primary { --tw-ring-color: var(--apple-sidebar-primary); }
+      .bg-sidebar-primary-foreground { background-color: var(--apple-sidebar-primary-foreground); }
+      .text-sidebar-primary-foreground { color: var(--apple-sidebar-primary-foreground); }
+      .border-sidebar-primary-foreground { border-color: var(--apple-sidebar-primary-foreground); }
+      .ring-sidebar-primary-foreground { --tw-ring-color: var(--apple-sidebar-primary-foreground); }
+      .bg-sidebar-accent { background-color: var(--apple-sidebar-accent); }
+      .text-sidebar-accent { color: var(--apple-sidebar-accent); }
+      .border-sidebar-accent { border-color: var(--apple-sidebar-accent); }
+      .ring-sidebar-accent { --tw-ring-color: var(--apple-sidebar-accent); }
+      .bg-sidebar-accent-foreground { background-color: var(--apple-sidebar-accent-foreground); }
+      .text-sidebar-accent-foreground { color: var(--apple-sidebar-accent-foreground); }
+      .border-sidebar-accent-foreground { border-color: var(--apple-sidebar-accent-foreground); }
+      .ring-sidebar-accent-foreground { --tw-ring-color: var(--apple-sidebar-accent-foreground); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+      <nav class="globalnav" aria-label="全局导航">
+        <div class="globalnav-inner">
+          <span class="globalnav-brand">AI 菜谱生成器</span>
+          <a href="#" class="link" style="font-size:13px;color:var(--muted-foreground);">帮助</a>
+        </div>
+      </nav>
+
+      <section id="hero-section" class="section active" data-step="hero">
+        <div class="hero">
+          <p class="eyebrow" style="font-size:14px;color:var(--muted-foreground);margin-bottom:12px;">AI Recipe Generator</p>
+          <h1 class="hero-title">AI 菜谱生成器</h1>
+          <p class="hero-copy">打开冰箱，选中已有食材，一键生成可执行的美味方案。</p>
+          <div style="margin-top:28px;">
+            <button id="start-cta" class="btn btn-primary btn-lg" type="button">开始体验</button>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <i data-lucide="chef-hat" class="icon"></i>
+          </div>
+        </div>
+      </section>
+
+      <section id="ingredients-section" class="section" data-step="ingredients">
+        <div class="app-container">
+          <h2 class="section-title">选择食材</h2>
+          <p class="section-copy">点击常用食材加入“小冰箱”，也可手动补充。</p>
+
+          <div class="fridge-bar" id="fridge-bar">
+            <span class="fridge-empty" id="fridge-empty">冰箱还是空的，快选几项食材吧</span>
+            <div class="count-pill" id="fridge-count" style="display:none;">已选 0 项</div>
+          </div>
+
+          <div class="recipe-grid" id="categories-grid"></div>
+
+          <div class="pref-group">
+            <div class="pref-label">手动补充</div>
+            <div class="field manual-field">
+              <i data-lucide="plus" class="icon" style="width:16px;height:16px;"></i>
+              <input id="manual-input" class="control" type="text" placeholder="输入其它食材，如蘑菇" aria-label="手动输入食材">
+              <button id="manual-add" class="clear" type="button" aria-label="添加"><i data-lucide="arrow-right" class="icon" style="width:16px;height:16px;"></i></button>
+            </div>
+          </div>
+
+          <div class="pref-group">
+            <div class="pref-label">辣度</div>
+            <div id="pref-spice" class="chip-group" data-pref="spice"></div>
+          </div>
+          <div class="pref-group">
+            <div class="pref-label">健康倾向</div>
+            <div id="pref-health" class="chip-group" data-pref="health"></div>
+          </div>
+          <div class="pref-group">
+            <div class="pref-label">用餐场景</div>
+            <div id="pref-scene" class="chip-group" data-pref="scene"></div>
+          </div>
+
+          <div class="action-bar">
+            <button id="generate-recipes" class="btn btn-primary btn-lg" type="button" disabled>生成菜谱</button>
+            <button id="back-to-hero" class="btn btn-text" type="button">返回</button>
+          </div>
+          <div class="validation" id="validation-msg" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="results-section" class="section" data-step="results">
+        <div class="app-container">
+          <h2 class="section-title">推荐方案</h2>
+          <p class="section-copy">根据你的食材与偏好，生成以下可执行菜谱。</p>
+          <div class="results-grid" id="results-grid"></div>
+          <div class="action-bar">
+            <button id="back-to-ingredients" class="btn btn-secondary" type="button">返回修改</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="detail-section" class="section" data-step="detail">
+        <div class="app-container">
+          <button id="back-to-results" class="btn btn-text" type="button" style="margin-bottom:16px;">
+            <i data-lucide="chevron-left" class="icon" style="width:16px;height:16px;"></i> 返回
+          </button>
+          <h2 class="section-title" id="detail-title">菜谱详情</h2>
+          <div class="recipe-meta" id="detail-meta"></div>
+          <div class="tag-list" id="detail-tags"></div>
+
+          <h3 style="font-size:21px;margin:32px 0 12px;">所需食材</h3>
+          <div class="tag-list" id="detail-ingredients"></div>
+
+          <h3 style="font-size:21px;margin:32px 0 12px;">步骤</h3>
+          <div class="step-list" id="detail-steps"></div>
+
+          <div class="timer-card" id="detail-timer">
+            <div style="display:flex;align-items:center;gap:10px;font-weight:600;">
+              <i data-lucide="timer" class="icon" style="width:18px;height:18px;"></i> 定时提醒
+            </div>
+            <p style="margin:8px 0 0;color:var(--muted-foreground);font-size:14px;" id="timer-text"></p>
+          </div>
+
+          <div class="feedback-row">
+            <button class="feedback-btn" id="thumb-up" type="button">
+              <i data-lucide="thumbs-up" class="icon" style="width:18px;height:18px;"></i> 点赞
+            </button>
+            <button class="feedback-btn" id="thumb-down" type="button">
+              <i data-lucide="thumbs-down" class="icon" style="width:18px;height:18px;"></i> 点踩
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const categories = {
+          veg: { name: '蔬菜', icon: 'carrot', items: ['番茄', '黄瓜', '土豆', '胡萝卜', '青椒', '洋葱', '西兰花', '菠菜'] },
+          protein: { name: '蛋白质', icon: 'beef', items: ['鸡蛋', '鸡胸肉', '牛肉', '猪肉', '虾仁', '豆腐', '鸡腿'] },
+          starch: { name: '主食', icon: 'wheat', items: ['米饭', '面条', '馒头', '红薯', '玉米'] },
+          seasoning: { name: '调味料', icon: 'utensils', items: ['大蒜', '生姜', '葱', '酱油', '蚝油', '醋', '料酒', '辣椒'] }
+        };
+        const prefOptions = {
+          spice: [{ id: 'none', label: '不辣' }, { id: 'mild', label: '微辣' }, { id: 'hot', label: '重辣' }],
+          health: [{ id: 'balanced', label: '均衡' }, { id: 'light', label: '清淡' }, { id: 'fit', label: '健身' }],
+          scene: [{ id: 'solo', label: '一人食' }, { id: 'family', label: '家庭' }, { id: 'lunch', label: '带饭' }]
+        };
+        const sceneLabels = { solo: '一人食', family: '家庭', lunch: '带饭' };
+        const recipeTemplates = [
+          {
+            id: 'fanqiechaodan', title: '番茄炒蛋', required: ['番茄', '鸡蛋'], tags: ['家常', '快手'], time: '15 分钟', difficulty: '简单',
+            ingredients: ['番茄', '鸡蛋', '葱', '油', '盐', '糖'],
+            steps: [{ text: '番茄洗净切块，鸡蛋打散备用', time: '3 分钟' }, { text: '热锅凉油，倒入蛋液炒至凝固盛出', time: '4 分钟' }, { text: '锅中留底油，炒番茄出汁后倒回鸡蛋', time: '5 分钟' }, { text: '加盐、糖调味，撒葱花出锅', time: '3 分钟' }],
+            timerTip: '炒蛋约 4 分钟，番茄收汁约 5 分钟。'
+          },
+          {
+            id: 'qingjiaotudousi', title: '青椒土豆丝', required: ['土豆', '青椒'], tags: ['素食', '下饭'], time: '20 分钟', difficulty: '简单',
+            ingredients: ['土豆', '青椒', '大蒜', '醋', '盐', '油'],
+            steps: [{ text: '土豆去皮切丝，清水浸泡去淀粉', time: '5 分钟' }, { text: '青椒切丝，蒜切末', time: '3 分钟' }, { text: '热锅爆香蒜末，下土豆丝大火翻炒', time: '6 分钟' }, { text: '加入青椒丝，沿锅边淋醋，加盐炒匀', time: '6 分钟' }],
+            timerTip: '土豆丝大火翻炒约 6 分钟。'
+          },
+          {
+            id: 'suanrongxilanhua', title: '蒜蓉西兰花', required: ['西兰花', '大蒜'], tags: ['清淡', '健康'], time: '15 分钟', difficulty: '简单',
+            ingredients: ['西兰花', '大蒜', '蚝油', '盐', '油'],
+            steps: [{ text: '西兰花切小朵，盐水浸泡后焯水', time: '5 分钟' }, { text: '大蒜切末', time: '2 分钟' }, { text: '热锅爆香蒜蓉，下西兰花翻炒', time: '5 分钟' }, { text: '加蚝油、盐调味出锅', time: '3 分钟' }],
+            timerTip: '焯水约 2 分钟，炒制约 5 分钟。'
+          },
+          {
+            id: 'gongbaojiding', title: '宫保鸡丁', required: ['鸡胸肉', '辣椒'], tags: ['川菜', '下饭'], time: '25 分钟', difficulty: '中等',
+            ingredients: ['鸡胸肉', '花生', '辣椒', '葱', '姜', '蒜', '料酒', '酱油', '醋', '糖'],
+            steps: [{ text: '鸡胸肉切丁，加料酒、酱油腌制', time: '8 分钟' }, { text: '调碗汁：酱油、醋、糖、水淀粉', time: '3 分钟' }, { text: '热锅凉油滑炒鸡丁至变色盛出', time: '5 分钟' }, { text: '爆香干辣椒与葱姜蒜，下鸡丁、花生，倒入碗汁炒匀', time: '9 分钟' }],
+            timerTip: '腌制 8 分钟，炒制约 9 分钟。'
+          },
+          {
+            id: 'xiarendoufu', title: '虾仁豆腐煲', required: ['虾仁', '豆腐'], tags: ['鲜美', '低卡'], time: '20 分钟', difficulty: '简单',
+            ingredients: ['虾仁', '豆腐', '葱', '姜', '蚝油', '盐'],
+            steps: [{ text: '豆腐切块，虾仁洗净沥干', time: '5 分钟' }, { text: '葱姜爆香，下豆腐轻煎', time: '5 分钟' }, { text: '加入虾仁与少许水，炖煮', time: '7 分钟' }, { text: '加蚝油、盐调味，撒葱花', time: '3 分钟' }],
+            timerTip: '炖煮约 7 分钟。'
+          },
+          {
+            id: 'hongshaorou', title: '家常红烧肉', required: ['猪肉', '酱油'], tags: ['家庭', '经典'], time: '50 分钟', difficulty: '中等',
+            ingredients: ['猪肉', '酱油', '糖', '料酒', '生姜', '葱', '八角'],
+            steps: [{ text: '猪肉切块焯水去腥', time: '8 分钟' }, { text: '小火炒糖色，下肉块翻炒', time: '7 分钟' }, { text: '加料酒、酱油、葱姜、八角与热水炖煮', time: '30 分钟' }, { text: '大火收汁至浓稠', time: '5 分钟' }],
+            timerTip: '炖煮约 30 分钟，建议设置定时提醒。'
+          }
+        ];
+
+        const selected = new Set();
+        const preferences = { spice: 'none', health: 'balanced', scene: 'solo' };
+        let recipes = [];
+        let currentRecipe = null;
+
+        function updateIcons() { if (window.lucide && lucide.createIcons) lucide.createIcons(); }
+        function showSection(name) {
+          document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+          document.getElementById(name + '-section').classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function showValidation(msg) { document.getElementById('validation-msg').textContent = msg; }
+        function clearValidation() { document.getElementById('validation-msg').textContent = ''; }
+
+        function renderCategories() {
+          const grid = document.getElementById('categories-grid');
+          grid.innerHTML = Object.entries(categories).map(([key, cat]) => `
+            <div class="category-card col-span-3">
+              <div class="category-header"><i data-lucide="${cat.icon}" class="icon"></i> ${cat.name}</div>
+              <div class="chip-group" data-category="${key}">
+                ${cat.items.map(item => `<button type="button" class="chip ${selected.has(item) ? 'active' : ''}" data-item="${item}">${item}</button>`).join('')}
+              </div>
+            </div>
+          `).join('');
+          updateIcons();
+        }
+
+        function renderFridge() {
+          const bar = document.getElementById('fridge-bar');
+          const empty = document.getElementById('fridge-empty');
+          const count = document.getElementById('fridge-count');
+          const generate = document.getElementById('generate-recipes');
+          empty.style.display = selected.size ? 'none' : 'inline';
+          count.style.display = selected.size ? 'inline-block' : 'none';
+          count.textContent = '已选 ' + selected.size + ' 项';
+          bar.querySelectorAll('.fridge-tag').forEach(el => el.remove());
+          selected.forEach(item => {
+            const tag = document.createElement('span');
+            tag.className = 'fridge-tag';
+            tag.innerHTML = `${item} <button type="button" data-remove="${item}" aria-label="移除 ${item}"><i data-lucide="x" class="icon" style="width:12px;height:12px;"></i></button>`;
+            bar.insertBefore(tag, count);
+          });
+          generate.disabled = selected.size === 0;
+          updateIcons();
+        }
+
+        function renderPrefs() {
+          ['spice', 'health', 'scene'].forEach(key => {
+            const container = document.getElementById('pref-' + key);
+            container.innerHTML = prefOptions[key].map(opt => `
+              <button type="button" class="chip ${preferences[key] === opt.id ? 'active' : ''}" data-pref="${key}" data-value="${opt.id}">${opt.label}</button>
+            `).join('');
+          });
+          updateIcons();
+        }
+
+        function addManual() {
+          const input = document.getElementById('manual-input');
+          const val = input.value.trim();
+          if (!val) return;
+          if (!/^[a-zA-Z0-9\u4e00-\u9fa5]+$/.test(val)) {
+            showValidation('请输入常见食材名称'); return;
+          }
+          selected.add(val);
+          input.value = '';
+          renderCategories(); renderFridge(); clearValidation();
+        }
+
+        function buildRecipes(selectedArr) {
+          const scored = recipeTemplates.map(r => {
+            const overlap = r.required.filter(x => selectedArr.includes(x)).length;
+            return { r, overlap };
+          }).filter(x => x.overlap > 0).sort((a, b) => b.overlap - a.overlap);
+          let picks = scored.slice(0, 3).map(x => x.r);
+          if (picks.length < 2) {
+            const fallbacks = [
+              { id: 'generic-stirfry', title: '时蔬小炒', required: [], tags: ['快手', '均衡'], time: '15 分钟', difficulty: '简单', ingredients: selectedArr.slice(0, 5).concat(['大蒜', '盐', '油']), steps: [{ text: '所有食材洗净切好', time: '5 分钟' }, { text: '热锅爆香蒜末', time: '2 分钟' }, { text: '下食材大火快炒', time: '6 分钟' }, { text: '加盐调味出锅', time: '2 分钟' }], timerTip: '大火快炒约 6 分钟。' },
+              { id: 'generic-soup', title: '清味汤煲', required: [], tags: ['清淡', '暖胃'], time: '25 分钟', difficulty: '简单', ingredients: selectedArr.slice(0, 4).concat(['姜', '盐']), steps: [{ text: '食材处理切块', time: '6 分钟' }, { text: '锅中加水与姜片烧开', time: '5 分钟' }, { text: '放入食材中小火煮', time: '12 分钟' }, { text: '加盐调味', time: '2 分钟' }], timerTip: '中小火煮约 12 分钟。' }
+            ];
+            picks = picks.concat(fallbacks.slice(0, 3 - picks.length));
+          }
+          return picks.slice(0, 3).map(r => ({
+            ...r,
+            selected: false,
+            ingredients: Array.from(new Set([...r.ingredients, ...selectedArr])).filter(Boolean)
+          }));
+        }
+
+        function renderResults() {
+          const grid = document.getElementById('results-grid');
+          grid.innerHTML = recipes.map((r, i) => `
+            <article class="card recipe-card" data-index="${i}" tabindex="0" role="button">
+              <div>
+                <div class="eyebrow">${sceneLabels[preferences.scene]} · ${r.difficulty}</div>
+                <h3 class="title">${r.title}</h3>
+                <div class="recipe-meta">
+                  <span class="badge"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${r.time}</span>
+                  <span class="badge">${r.difficulty}</span>
+                </div>
+                <div class="tag-list">
+                  ${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                </div>
+                <p class="body-copy">${r.ingredients.slice(0, 5).join('、')} 等</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-index="${i}" style="margin-top:16px;">查看详情</button>
+            </article>
+          `).join('');
+          updateIcons();
+        }
+
+        function showDetail(index) {
+          currentRecipe = recipes[index];
+          document.getElementById('detail-title').textContent = currentRecipe.title;
+          document.getElementById('detail-meta').innerHTML = `
+            <span class="badge"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${currentRecipe.time}</span>
+            <span class="badge">${currentRecipe.difficulty}</span>
+            <span class="badge">${sceneLabels[preferences.scene]}</span>
+          `;
+          document.getElementById('detail-tags').innerHTML = currentRecipe.tags.map(t => `<span class="tag">${t}</span>`).join('');
+          document.getElementById('detail-ingredients').innerHTML = currentRecipe.ingredients.map(x => `<span class="tag">${x}</span>`).join('');
+          document.getElementById('detail-steps').innerHTML = currentRecipe.steps.map((s, i) => `
+            <div class="step-item">
+              <span class="step-num">${i + 1}</span>
+              <div class="step-body">
+                <p style="margin:0;">${s.text}</p>
+                <span class="step-time"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${s.time}</span>
+              </div>
+            </div>
+          `).join('');
+          document.getElementById('timer-text').textContent = currentRecipe.timerTip;
+          document.getElementById('thumb-up').classList.remove('active');
+          document.getElementById('thumb-down').classList.remove('active');
+          updateIcons();
+          showSection('detail');
+        }
+
+        document.getElementById('start-cta').addEventListener('click', () => {
+          renderCategories(); renderPrefs(); renderFridge(); showSection('ingredients');
+        });
+        document.getElementById('back-to-hero').addEventListener('click', () => showSection('hero'));
+        document.getElementById('generate-recipes').addEventListener('click', () => {
+          if (selected.size === 0) { showValidation('请至少选择一种食材'); return; }
+          clearValidation();
+          recipes = buildRecipes(Array.from(selected));
+          renderResults();
+          showSection('results');
+        });
+        document.getElementById('back-to-ingredients').addEventListener('click', () => showSection('ingredients'));
+        document.getElementById('back-to-results').addEventListener('click', () => showSection('results'));
+
+        document.getElementById('categories-grid').addEventListener('click', e => {
+          const chip = e.target.closest('.chip');
+          if (!chip) return;
+          const item = chip.dataset.item;
+          if (selected.has(item)) selected.delete(item); else selected.add(item);
+          renderCategories(); renderFridge();
+        });
+
+        document.getElementById('fridge-bar').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-remove]');
+          if (!btn) return;
+          selected.delete(btn.dataset.remove);
+          renderCategories(); renderFridge();
+        });
+
+        document.querySelectorAll('[data-pref]').forEach(container => {
+          container.addEventListener('click', e => {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            preferences[chip.dataset.pref] = chip.dataset.value;
+            renderPrefs();
+          });
+        });
+
+        document.getElementById('manual-add').addEventListener('click', addManual);
+        document.getElementById('manual-input').addEventListener('keydown', e => { if (e.key === 'Enter') addManual(); });
+
+        document.getElementById('results-grid').addEventListener('click', e => {
+          const card = e.target.closest('[data-index]');
+          if (!card) return;
+          showDetail(Number(card.dataset.index));
+        });
+
+        document.getElementById('thumb-up').addEventListener('click', function () {
+          this.classList.toggle('active');
+          document.getElementById('thumb-down').classList.remove('active');
+        });
+        document.getElementById('thumb-down').addEventListener('click', function () {
+          this.classList.toggle('active');
+          document.getElementById('thumb-up').classList.remove('active');
+        });
+      })();
+    </script>
+    <script>lucide.createIcons();</script>
+    <style id="recipe-app">
+      body { padding: 0; background: var(--background); color: var(--foreground); }
+      .app-container { width: 100%; max-width: 980px; margin: 0 auto; padding: 0 22px; }
+      .section { display: none; width: 100%; padding: 56px 0; }
+      .section.active { display: block; }
+      .globalnav { position: sticky; top: 0; z-index: 50; width: 100%; height: 44px; background: color-mix(in srgb, var(--background) 80%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid color-mix(in srgb, var(--foreground) 6%, transparent); }
+      .globalnav-inner { max-width: 980px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+      .globalnav-brand { font-size: 14px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); }
+      .hero { width: 100%; padding: 80px 22px 64px; text-align: center; background: var(--background); }
+      .hero-title { margin: 0; font-size: 56px; line-height: 1.07; letter-spacing: -0.015em; font-weight: 600; color: var(--foreground); }
+      .hero-copy { margin: 16px auto 0; max-width: 560px; font-size: 21px; line-height: 1.35; color: var(--muted-foreground); }
+      .hero-visual { margin: 48px auto 0; width: 100%; max-width: 520px; aspect-ratio: 16 / 9; border-radius: 24px; background: radial-gradient(60% 80% at 50% 30%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%), radial-gradient(80% 100% at 50% 100%, color-mix(in srgb, var(--secondary) 60%, transparent), transparent 60%), var(--background); border: 1px solid var(--border); display: grid; place-items: center; color: var(--primary); }
+      .hero-visual .icon { width: 80px; height: 80px; }
+      .section-title { margin: 0 0 8px; font-size: 40px; line-height: 1.1; letter-spacing: -0.01em; font-weight: 600; color: var(--foreground); }
+      .section-copy { margin: 0 0 32px; font-size: 17px; line-height: 1.5; color: var(--muted-foreground); }
+      .recipe-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+      .col-span-12 { grid-column: span 12; }
+      .col-span-6 { grid-column: span 6; }
+      .col-span-4 { grid-column: span 4; }
+      .col-span-3 { grid-column: span 3; }
+      @media (max-width: 832px) {
+        .recipe-grid { grid-template-columns: 1fr; }
+        .col-span-12, .col-span-6, .col-span-4, .col-span-3 { grid-column: span 1; }
+        .hero-title { font-size: 40px; }
+        .section-title { font-size: 32px; }
+        .results-grid { grid-template-columns: 1fr; }
+      }
+      .category-card { padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow-sm); }
+      .category-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 17px; font-weight: 600; color: var(--foreground); }
+      .category-header .icon { width: 20px; height: 20px; color: var(--primary); }
+      .chip-group { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font-size: 15px; cursor: pointer; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+      .chip:hover { background: var(--accent); }
+      .chip.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+      .chip .icon { width: 16px; height: 16px; }
+      .fridge-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--accent); margin-bottom: 24px; }
+      .fridge-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); color: var(--foreground); border: 1px solid var(--border); font-size: 14px; }
+      .fridge-tag button { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); cursor: pointer; }
+      .fridge-empty { color: var(--muted-foreground); font-size: 14px; }
+      .count-pill { margin-left: auto; padding: 4px 12px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; font-weight: 600; }
+      .pref-group { margin-top: 24px; }
+      .pref-label { font-size: 14px; color: var(--muted-foreground); margin-bottom: 10px; }
+      .results-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+      .recipe-card { width: auto; min-height: auto; cursor: pointer; }
+      .recipe-card .eyebrow { margin-bottom: 8px; }
+      .recipe-card .title { margin: 0 0 8px; }
+      .recipe-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 12px; }
+      .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+      .tag { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; }
+      .action-bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 32px; }
+      .step-list { display: flex; flex-direction: column; gap: 12px; margin: 24px 0; }
+      .step-item { display: flex; gap: 16px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+      .step-num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; font-weight: 700; flex-shrink: 0; }
+      .step-body { flex: 1; }
+      .step-time { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-foreground); font-size: 12px; }
+      .timer-card { padding: 20px; border-radius: var(--radius); background: var(--accent); border: 1px solid var(--border); }
+      .feedback-row { display: flex; gap: 12px; margin-top: 24px; }
+      .feedback-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--foreground); cursor: pointer; }
+      .feedback-btn.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+      .field.manual-field { width: 100%; max-width: 360px; }
+      .validation { color: var(--destructive); font-size: 14px; min-height: 20px; margin-top: 8px; }
+      .icon { display: inline-block; vertical-align: middle; }
+      .icon svg { width: 100%; height: 100%; }
+    </style>
+</body>
+</html>

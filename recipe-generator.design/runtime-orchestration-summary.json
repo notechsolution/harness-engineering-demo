@@ -1,0 +1,118 @@
+{
+  "skillProvenance": {
+    "name": "solo-design",
+    "version": "2026.07.06.8",
+    "version_source": "skill-release-manifest.json",
+    "lane": "library_bound",
+    "resolvedLane": "library_bound",
+    "operatingMode": "library-bound"
+  },
+  "project": {
+    "name": "AI 菜谱生成器",
+    "resolvedLane": "library_bound",
+    "designProjectPath": "/Users/lames/githome/harness-engineering-demo/recipe-generator.design",
+    "contextRequirementsLoaded": [
+      {"path": "shared-runtime/runtime-boundaries/lane-runtime-contracts.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/page-rendering-quality-gate.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/design-artifact-validation.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/delivery-evidence-contract.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "visual-experience/visual-experience-guidelines.md", "readStatus": "loaded", "bodyRead": true}
+    ],
+    "designSource": {
+      "libraryIdentity": {
+        "name": "Apple",
+        "id": "dl_builtin_apple",
+        "version": 0,
+        "scope": "built-in-global",
+        "path": "/Users/lames/.trae-cn/design_libraries/Apple",
+        "versionSource": "metadata.json"
+      },
+      "brandPrefix": "apple",
+      "cssPath": "/Users/lames/.trae-cn/design_libraries/Apple/colors_and_type.css",
+      "tokenFidelity": "strict",
+      "actualTokenNameReference": [
+        "--apple-background", "--apple-foreground", "--apple-card", "--apple-card-foreground",
+        "--apple-primary", "--apple-primary-foreground", "--apple-secondary", "--apple-secondary-foreground",
+        "--apple-muted", "--apple-muted-foreground", "--apple-accent", "--apple-accent-foreground",
+        "--apple-destructive", "--apple-destructive-foreground", "--apple-border", "--apple-input", "--apple-ring",
+        "--background", "--foreground", "--card", "--card-foreground", "--primary", "--primary-foreground",
+        "--secondary", "--secondary-foreground", "--muted", "--muted-foreground", "--accent", "--accent-foreground",
+        "--destructive", "--border", "--input", "--ring", "--success", "--success-foreground",
+        "--text-500", "--text-600", "--text-700", "--text-800", "--text-900",
+        "--brand-400", "--brand-500", "--brand-600", "--state-success", "--state-error",
+        "--shadow-xs", "--shadow-sm", "--shadow-md", "--shadow-lg", "--shadow-xl",
+        "--radius", "--spacing", "--font-sans", "--font-mono"
+      ],
+      "componentPlan": [
+        {"slug": "button", "contractKind": "legacy-json", "previewFile": "/Users/lames/.trae-cn/design_libraries/Apple/preview/component-button.html", "contractFile": "/Users/lames/.trae-cn/design_libraries/Apple/components/button.json"},
+        {"slug": "input", "contractKind": "legacy-json", "previewFile": "/Users/lames/.trae-cn/design_libraries/Apple/preview/component-input.html", "contractFile": "/Users/lames/.trae-cn/design_libraries/Apple/components/input.json"},
+        {"slug": "card", "contractKind": "legacy-json", "previewFile": "/Users/lames/.trae-cn/design_libraries/Apple/preview/component-card.html", "contractFile": "/Users/lames/.trae-cn/design_libraries/Apple/components/card.json"},
+        {"slug": "navigation", "contractKind": "legacy-json", "previewFile": "/Users/lames/.trae-cn/design_libraries/Apple/preview/component-navigation.html", "contractFile": "/Users/lames/.trae-cn/design_libraries/Apple/components/navigation.json"}
+      ],
+      "uiKitPath": "/Users/lames/.trae-cn/design_libraries/Apple/ui_kits/website/index.html",
+      "iconAssets": {
+        "source": "assets/icons",
+        "projectIconDir": "assets/icons/dl_builtin_apple",
+        "libraryKey": "dl_builtin_apple",
+        "renderMethod": "css-mask",
+        "pathTemplate": "../assets/icons/dl_builtin_apple/{name}.svg",
+        "availableNames": ["arrow-down","arrow-left","arrow-right","arrow-up","box","check","chevron-down","chevron-left","chevron-right","chevron-up","chevrons-down-up","chevrons-up-down","circle-alert","circle-check","circle-minus","circle-pause","circle-play","circle-plus","circle-question-mark","external-link","file","folder-open","folder","funnel","grip","heart","house","mail","map-pin","message-circle-more","mouse-pointer-click","pen-line","send-horizontal","star","tag","thumbs-down","thumbs-up","trash-2","triangle-alert","user"],
+        "totalCount": 40,
+        "coloringRule": "currentColor by default; override with Library token when needed"
+      },
+      "forbiddenInventedComponents": [],
+      "allowedComponents": ["button","card","comparison-table","input","navigation","product-grid"],
+      "styleConstraints": {
+        "radiusMax": "19.2px",
+        "spacingBase": "3.84px",
+        "fontSizeBody": "17px",
+        "controlHeightDefault": "44px"
+      },
+      "productContext": {
+        "kitType": "app",
+        "productType": "consumer imaging product ecosystem"
+      },
+      "designDecisionSummary": "Apple/Pinguo 设计系统：克制、premium、内容优先。主色为 Pinguo Blue #007aff，搭配 Space Black #0a0a0a 与 Silver Mist #f5f5f7。圆角 1.2rem，按钮胶囊形，字体 DM Sans + JetBrains Mono。阴影轻柔，以 1px 边框定义边缘。"
+    },
+    "dispatchPreflightManifest": [
+      {
+        "nodeId": "page-index",
+        "packetType": "LibraryBoundPagePacket",
+        "htmlSrc": "pages/index.html",
+        "title": "AI 菜谱生成器",
+        "deviceType": "web",
+        "viewportMode": "document-scroll",
+        "pageType": "task-driven",
+        "qualityRisks": ["dense ingredient grid", "multi-state UI", "mobile touch targets"],
+        "assets": [],
+        "domIdsRequired": ["start-cta", "generate-recipes", "back-to-ingredients", "back-to-results"],
+        "supplementaryReads": [],
+        "allowedWritePaths": ["pages/index.html"],
+        "toolPolicy": {
+          "todoWriteAllowed": false,
+          "validationScriptsAllowed": false,
+          "previewAllowed": false,
+          "helperScriptsAllowed": false,
+          "designFileWriteAllowed": false,
+          "allowedWritePaths": ["pages/index.html"]
+        }
+      }
+    ],
+    "expectedDispatches": [
+      {
+        "nodeId": "page-index",
+        "packetType": "LibraryBoundPagePacket",
+        "status": "completed",
+        "changedFiles": ["pages/index.html"],
+        "toolCallLedger": {"source": "main-agent-runtime-trace", "traceDigest": "sub-agent-page-index-library-bound-trace", "todoWriteCalls": 0, "previewCalls": 0, "validationScriptCalls": 0, "helperScriptWrites": 0}
+      }
+    ],
+    "validationRunDiscipline": {
+      "maxFullValidationRuns": 2,
+      "softWarningsTriggerRepair": false,
+      "blockingRepairMode": "targeted-once",
+      "forbiddenRepairTriggers": ["soft-warning-only", "provenance-warning-only", "style-warning-only"]
+    }
+  }
+}
