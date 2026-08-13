@@ -1,0 +1,21 @@
+- [ ] Checkpoint 1: useTimer composable 创建完成，包含 start/pause/resume/reset/completeStep/markCompleted/formatTime 方法
+- [ ] Checkpoint 2: useTimer 倒计时每秒递减，暂停后不再变化，继续后恢复
+- [ ] Checkpoint 3: useTimer.reset() 清除所有状态
+- [ ] Checkpoint 4: formatTime 正确格式化秒数为 MM:SS
+- [ ] Checkpoint 5: TimerBar 组件创建完成，固定在视口底部居中
+- [ ] Checkpoint 6: TimerBar 显示当前步骤名称、剩余时间、暂停/重置/完成按钮
+- [ ] Checkpoint 7: TimerBar 支持收起/展开
+- [ ] Checkpoint 8: TimerBar 具备 aria-live="polite" 和 aria-label
+- [ ] Checkpoint 9: RecipeDetail 步骤卡片显示「开始计时」按钮（duration > 0 时）
+- [ ] Checkpoint 10: 步骤进行中时卡片高亮，按钮显示剩余时间和暂停图标
+- [ ] Checkpoint 11: 步骤暂停时按钮显示播放图标
+- [ ] Checkpoint 12: 步骤完成后显示绿色勾选图标，透明度降低至 0.72
+- [ ] Checkpoint 13: 倒计时归零自动标记完成
+- [ ] Checkpoint 14: 倒计时归零后 0.8 秒自动开始下一步（如有 duration）
+- [ ] Checkpoint 15: 悬浮计时条操作（暂停/重置/完成）正确联动 useTimer
+- [ ] Checkpoint 16: 切换菜谱（recipe.id 变化）时计时器自动重置
+- [ ] Checkpoint 17: duration === 0 的步骤不显示计时按钮
+- [ ] Checkpoint 18: 时间显示使用等宽字体，无数字跳动
+- [ ] Checkpoint 19: 1920px 和 3024px 分辨率下悬浮条位置合理
+- [ ] Checkpoint 20: npm run build 构建成功，无 TypeScript 错误
+- [ ] Checkpoint 21: 浏览器端完整流程测试通过（开始→暂停→继续→归零→自动下一步→切换重置）

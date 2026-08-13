@@ -568,6 +568,27 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
       </section>
     </main>
 
+    <div id="floating-timer" class="floating-timer" aria-live="polite" aria-label="当前步骤计时">
+      <div class="floating-timer-inner">
+        <div class="floating-timer-info">
+          <span class="floating-timer-step" id="floating-step">步骤 1</span>
+          <span class="floating-timer-display" id="floating-display">00:00</span>
+        </div>
+        <div class="floating-timer-actions">
+          <button id="timer-toggle" class="timer-action" type="button" aria-label="暂停/继续">
+            <i data-lucide="pause" class="icon" style="width:18px;height:18px;"></i>
+          </button>
+          <button id="timer-reset" class="timer-action" type="button" aria-label="重置">
+            <i data-lucide="rotate-ccw" class="icon" style="width:18px;height:18px;"></i>
+          </button>
+          <button id="timer-done" class="timer-action timer-action-primary" type="button">完成</button>
+        </div>
+      </div>
+      <button id="timer-collapse" class="timer-collapse" type="button" aria-label="收起/展开计时条">
+        <i data-lucide="chevron-down" class="icon" style="width:16px;height:16px;"></i>
+      </button>
+    </div>
+
     <script>
       (function () {
         const categories = {
@@ -625,6 +646,17 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
         const preferences = { spice: 'none', health: 'balanced', scene: 'solo' };
         let recipes = [];
         let currentRecipe = null;
+
+        // Timer state
+        let timerState = {
+          stepIndex: null,
+          totalSeconds: 0,
+          remainingSeconds: 0,
+          running: false,
+          intervalId: null,
+          completedSteps: new Set(),
+          collapsed: false
+        };
 
         function updateIcons() { if (window.lucide && lucide.createIcons) lucide.createIcons(); }
         function showSection(name) {
@@ -733,6 +765,8 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
 
         function showDetail(index) {
           currentRecipe = recipes[index];
+          resetTimer(true);
+          timerState.completedSteps.clear();
           document.getElementById('detail-title').textContent = currentRecipe.title;
           document.getElementById('detail-meta').innerHTML = `
             <span class="badge"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${currentRecipe.time}</span>
@@ -741,20 +775,143 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
           `;
           document.getElementById('detail-tags').innerHTML = currentRecipe.tags.map(t => `<span class="tag">${t}</span>`).join('');
           document.getElementById('detail-ingredients').innerHTML = currentRecipe.ingredients.map(x => `<span class="tag">${x}</span>`).join('');
-          document.getElementById('detail-steps').innerHTML = currentRecipe.steps.map((s, i) => `
-            <div class="step-item">
-              <span class="step-num">${i + 1}</span>
-              <div class="step-body">
-                <p style="margin:0;">${s.text}</p>
-                <span class="step-time"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${s.time}</span>
-              </div>
-            </div>
-          `).join('');
+          renderSteps();
           document.getElementById('timer-text').textContent = currentRecipe.timerTip;
           document.getElementById('thumb-up').classList.remove('active');
           document.getElementById('thumb-down').classList.remove('active');
           updateIcons();
           showSection('detail');
+        }
+
+        function parseTime(str) {
+          const match = str.match(/(\d+(?:\.\d+)?)\s*分钟?/);
+          return match ? Math.round(parseFloat(match[1]) * 60) : 0;
+        }
+
+        function formatTime(seconds) {
+          const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+          const s = (seconds % 60).toString().padStart(2, '0');
+          return `${m}:${s}`;
+        }
+
+        function renderSteps() {
+          if (!currentRecipe) return;
+          document.getElementById('detail-steps').innerHTML = currentRecipe.steps.map((s, i) => {
+            const isCompleted = timerState.completedSteps.has(i);
+            const isActive = timerState.stepIndex === i;
+            const seconds = parseTime(s.time);
+            return `
+              <div class="step-item ${isCompleted ? 'step-completed' : ''} ${isActive ? 'step-active' : ''}" data-step-index="${i}">
+                <span class="step-num">${isCompleted ? '<i data-lucide="check" class="icon" style="width:16px;height:16px;"></i>' : i + 1}</span>
+                <div class="step-body">
+                  <p style="margin:0;">${s.text}</p>
+                  <div class="step-actions">
+                    <span class="step-time"><i data-lucide="clock" class="icon" style="width:12px;height:12px;"></i> ${s.time}</span>
+                    ${seconds > 0 ? `
+                      <button type="button" class="step-timer-btn ${isActive ? 'active' : ''}" data-timer-step="${i}">
+                        ${isActive ? `<i data-lucide="pause" class="icon" style="width:14px;height:14px;"></i> ${formatTime(timerState.remainingSeconds)}` : `<i data-lucide="play" class="icon" style="width:14px;height:14px;"></i> 开始计时`}
+                      </button>
+                    ` : ''}
+                    <button type="button" class="step-done-btn ${isCompleted ? 'active' : ''}" data-done-step="${i}">
+                      ${isCompleted ? '<i data-lucide="check" class="icon" style="width:14px;height:14px;"></i> 已完成' : '标记完成'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          updateIcons();
+        }
+
+        function startTimer(stepIndex) {
+          if (timerState.intervalId) clearInterval(timerState.intervalId);
+          const seconds = parseTime(currentRecipe.steps[stepIndex].time);
+          timerState.stepIndex = stepIndex;
+          timerState.totalSeconds = seconds;
+          timerState.remainingSeconds = seconds;
+          timerState.running = true;
+          timerState.intervalId = setInterval(tickTimer, 1000);
+          updateTimerUI();
+        }
+
+        function pauseTimer() {
+          timerState.running = false;
+          if (timerState.intervalId) clearInterval(timerState.intervalId);
+          updateTimerUI();
+        }
+
+        function resumeTimer() {
+          if (timerState.remainingSeconds <= 0) return;
+          timerState.running = true;
+          timerState.intervalId = setInterval(tickTimer, 1000);
+          updateTimerUI();
+        }
+
+        function toggleTimer() {
+          if (timerState.stepIndex === null) return;
+          if (timerState.running) pauseTimer(); else resumeTimer();
+        }
+
+        function resetTimer(silent) {
+          if (timerState.intervalId) clearInterval(timerState.intervalId);
+          timerState.stepIndex = null;
+          timerState.totalSeconds = 0;
+          timerState.remainingSeconds = 0;
+          timerState.running = false;
+          timerState.intervalId = null;
+          updateTimerUI();
+          if (!silent) renderSteps();
+        }
+
+        function tickTimer() {
+          if (timerState.remainingSeconds > 0) {
+            timerState.remainingSeconds--;
+            updateTimerUI();
+            renderSteps();
+          }
+          if (timerState.remainingSeconds <= 0) {
+            completeStep(timerState.stepIndex);
+          }
+        }
+
+        function completeStep(index) {
+          if (index === null || !currentRecipe) return;
+          timerState.completedSteps.add(index);
+          if (timerState.intervalId) clearInterval(timerState.intervalId);
+          timerState.running = false;
+          timerState.intervalId = null;
+          updateTimerUI();
+          renderSteps();
+          const nextIndex = index + 1;
+          if (nextIndex < currentRecipe.steps.length && !timerState.completedSteps.has(nextIndex)) {
+            const nextSeconds = parseTime(currentRecipe.steps[nextIndex].time);
+            if (nextSeconds > 0) {
+              setTimeout(() => startTimer(nextIndex), 800);
+            }
+          }
+        }
+
+        function updateTimerUI() {
+          const bar = document.getElementById('floating-timer');
+          const display = document.getElementById('floating-display');
+          const stepLabel = document.getElementById('floating-step');
+          const toggleIcon = document.querySelector('#timer-toggle i');
+          if (timerState.stepIndex === null) {
+            bar.classList.remove('visible');
+            return;
+          }
+          bar.classList.add('visible');
+          display.textContent = formatTime(timerState.remainingSeconds);
+          stepLabel.textContent = `步骤 ${timerState.stepIndex + 1}`;
+          if (toggleIcon) {
+            toggleIcon.setAttribute('data-lucide', timerState.running ? 'pause' : 'play');
+          }
+          const collapseIcon = document.querySelector('#timer-collapse i');
+          if (collapseIcon) {
+            collapseIcon.setAttribute('data-lucide', timerState.collapsed ? 'chevron-up' : 'chevron-down');
+          }
+          bar.classList.toggle('collapsed', timerState.collapsed);
+          updateIcons();
         }
 
         document.getElementById('start-cta').addEventListener('click', () => {
@@ -811,6 +968,41 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
         document.getElementById('thumb-down').addEventListener('click', function () {
           this.classList.toggle('active');
           document.getElementById('thumb-up').classList.remove('active');
+        });
+
+        // Step timer listeners
+        document.getElementById('detail-steps').addEventListener('click', e => {
+          const timerBtn = e.target.closest('[data-timer-step]');
+          if (timerBtn) {
+            const idx = Number(timerBtn.dataset.timerStep);
+            if (timerState.stepIndex === idx && timerState.running) {
+              pauseTimer();
+            } else if (timerState.stepIndex === idx && !timerState.running && timerState.remainingSeconds > 0) {
+              resumeTimer();
+            } else {
+              startTimer(idx);
+            }
+            renderSteps();
+            return;
+          }
+          const doneBtn = e.target.closest('[data-done-step]');
+          if (doneBtn) {
+            completeStep(Number(doneBtn.dataset.doneStep));
+          }
+        });
+
+        // Floating timer controls
+        document.getElementById('timer-toggle').addEventListener('click', () => {
+          toggleTimer();
+          renderSteps();
+        });
+        document.getElementById('timer-reset').addEventListener('click', () => resetTimer(false));
+        document.getElementById('timer-done').addEventListener('click', () => {
+          if (timerState.stepIndex !== null) completeStep(timerState.stepIndex);
+        });
+        document.getElementById('timer-collapse').addEventListener('click', () => {
+          timerState.collapsed = !timerState.collapsed;
+          updateTimerUI();
         });
       })();
     </script>
@@ -879,6 +1071,40 @@ body{margin:0;padding:12px;background:var(--background);color:var(--foreground);
       .validation { color: var(--destructive); font-size: 14px; min-height: 20px; margin-top: 8px; }
       .icon { display: inline-block; vertical-align: middle; }
       .icon svg { width: 100%; height: 100%; }
+
+      /* Step timer styles */
+      .step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+      .step-timer-btn, .step-done-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+      .step-timer-btn:hover { background: var(--accent); }
+      .step-timer-btn.active { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+      .step-done-btn { color: var(--muted-foreground); }
+      .step-done-btn:hover { background: var(--accent); color: var(--foreground); }
+      .step-done-btn.active { background: var(--success); color: var(--success-foreground); border-color: var(--success); }
+      .step-item.step-active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+      .step-item.step-completed { opacity: .72; background: var(--accent); }
+      .step-item.step-completed .step-num { background: var(--success); }
+
+      /* Floating timer bar */
+      .floating-timer { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(calc(100% + 32px)); z-index: 100; width: calc(100% - 44px); max-width: 640px; padding: 4px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-xl); transition: transform .32s cubic-bezier(.32,.72,0,1), opacity .24s ease; opacity: 0; pointer-events: none; }
+      .floating-timer.visible { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+      .floating-timer.collapsed .floating-timer-inner { display: none; }
+      .floating-timer.collapsed .timer-collapse { position: static; transform: none; margin: 0 auto; }
+      .floating-timer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; }
+      .floating-timer-info { display: flex; flex-direction: column; gap: 2px; }
+      .floating-timer-step { font-size: 13px; color: var(--muted-foreground); }
+      .floating-timer-display { font-family: var(--font-mono); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--foreground); line-height: 1; }
+      .floating-timer-actions { display: flex; align-items: center; gap: 8px; }
+      .timer-action { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); cursor: pointer; transition: background-color .18s ease; }
+      .timer-action:hover { background: var(--accent); }
+      .timer-action-primary { width: auto; padding: 0 18px; background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); font-weight: 600; }
+      .timer-action-primary:hover { filter: brightness(.96); }
+      .timer-collapse { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--card); color: var(--muted-foreground); cursor: pointer; box-shadow: var(--shadow-sm); }
+      @media (max-width: 832px) {
+        .floating-timer { bottom: 16px; width: calc(100% - 32px); }
+        .floating-timer-inner { padding: 10px 12px; }
+        .floating-timer-display { font-size: 24px; }
+        .timer-action { width: 38px; height: 38px; }
+      }
     </style>
 </body>
 </html>

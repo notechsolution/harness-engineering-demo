@@ -83,9 +83,9 @@
     ]
   },
   "projectFileHashes": {
-    ".design": "54b923af2b465b7bf5fd305af8434b4121e15166b5bb25e1c5174d0f77ad7335",
-    "runtime-orchestration-summary.json": "bcba52757e4caff36f7a1c0b8fa1b1a394342a9d4ff7df624be5b8a49ddc95ff",
-    "pages/index.html": "276fd3843b9c51dc7f005b4f56c7feef05dc5921600594a771911fd72f4c42b2",
+    ".design": "7cab8a510477c421e63fcd81263ce64b3de609d4210d07a236b7725c63b451cc",
+    "runtime-orchestration-summary.json": "cb65094b2df5e5d96ab98875d54857de49c755b0601b93e8a23572817932baa5",
+    "pages/index.html": "95998a05c662700049fe1975e4bb227301ad7a4020a422f405810b0c70372174",
     "assets/icons/dl_builtin_apple/arrow-down.svg": "0ba482e989813473fb7b1c8da6081a84ce399367f70dbee0a448deeeaeb5d9d4",
     "assets/icons/dl_builtin_apple/arrow-left.svg": "ea2b7505ca9d8d2ab540075c3df561ed6a9c54e5b903d373daab015d0b79342d",
     "assets/icons/dl_builtin_apple/arrow-right.svg": "03e8f44a4b87f3710bf316c5ed18f16025448ffe9652a229c974df98341c8d78",
@@ -130,5 +130,5 @@
   "designDir": "/Users/lames/githome/harness-engineering-demo/recipe-generator.design",
   "expectedPages": null,
   "requireInteractions": null,
-  "checkedAt": "2026-08-12T13:17:19.784Z"
+  "checkedAt": "2026-08-13T02:22:41.459Z"
 }
