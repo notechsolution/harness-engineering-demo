@@ -130,7 +130,7 @@ harness-engineering-demo/
 - **THEN** 后端 Express 服务在配置端口（默认 3001）启动并监听 `/api/*` 路由
 
 ### Requirement: 后端 AI 集成层
-系统 SHALL 通过 OpenAI 兼容协议对接国内大模型（默认智谱 GLM-4），`baseURL` / `apiKey` / `model` 通过 `server/.env` 注入；调用失败时返回明确错误而非崩溃。
+系统 SHALL 通过 OpenAI 兼容协议对接国内大模型（默认阿里百炼的 qwen3.7-max），`baseURL` / `apiKey` / `model` 通过 `server/.env` 注入；调用失败时返回明确错误而非崩溃。
 
 #### Scenario: 正常调用
 - **WHEN** 后端收到合法生成请求且 AI 调用成功

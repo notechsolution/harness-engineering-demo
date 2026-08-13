@@ -3,6 +3,16 @@ export default {
   darkMode: 'class',
   content: ['./index.html', './src/**/*.{vue,ts,tsx}'],
   theme: {
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      '3xl': '1920px',  // FHD 桌面
+      '4xl': '2560px',  // 2K / 部分 Retina
+      '5xl': '3024px'   // MacBook Retina (3024 × 1964)
+    },
     extend: {
       colors: {
         background: 'var(--background)',
@@ -34,6 +44,9 @@ export default {
       },
       fontFamily: {
         sans: ['DM Sans', 'ui-sans-serif', 'sans-serif', 'system-ui']
+      },
+      maxWidth: {
+        'screen-3xl': '1920px'
       }
     }
   },

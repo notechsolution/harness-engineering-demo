@@ -5,6 +5,7 @@
 /* ===== Pinguo Design Tokens (Apple-inspired) =====
    两层结构：基础调色板 + 语义角色（:root 浅色 / .dark 深色）
    组件只消费语义角色，颜色通过 tailwind.config.js 映射为工具类。
+   响应式：针对 1920px(FHD) 和 3024px+(MacBook Retina) 额外缩放
 */
 
 /* ===== 基础调色板 ===== */
@@ -69,7 +70,7 @@
   --input: var(--background-400);
   --ring: var(--brand-500);
 
-  --radius: 1.2rem;
+  --radius: 1rem;
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05), 0 1px 3px -1px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 8px -2px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 8px 24px -8px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.05);
@@ -105,6 +106,29 @@
 }
 
 @layer base {
+  html {
+    /* 基础字号：小屏默认，大屏自动缩小以适配高分屏 */
+    font-size: 16px;
+  }
+  @media (min-width: 1600px) {
+    html { font-size: 15px; }
+  }
+  @media (min-width: 1920px) {
+    html { font-size: 14px; }
+    :root {
+      --radius: 0.9rem;
+    }
+  }
+  @media (min-width: 2560px) {
+    html { font-size: 13px; }
+  }
+  @media (min-width: 3024px) {
+    html { font-size: 12.5px; }
+    :root {
+      --radius: 0.8rem;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--background);
@@ -112,5 +136,15 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ===== 通用布局辅助：限制超宽屏内容膨胀 ===== */
+@layer components {
+  .layout-page {
+    @apply mx-auto w-full max-w-[1100px] px-4 sm:px-5 lg:px-6 2xl:max-w-[1200px] 3xl:max-w-[1400px];
+  }
+  .layout-tight {
+    @apply mx-auto w-full max-w-[900px] px-4 sm:px-5 lg:px-6 2xl:max-w-[1000px];
   }
 }

@@ -1,27 +1,29 @@
-- [ ] 仓库目录结构调整为 `frontend/` + `server/` 并列，根目录保留 `docs/` `.trae/` `.gitignore` `README.md`
-- [ ] `frontend/` 下执行 `npm install && npm run dev` 可正常启动，原食材输入与偏好功能行为不变
-- [ ] `frontend/vite.config.ts` 配置 `/api` 代理到 `http://localhost:3001`
-- [ ] `server/` 下执行 `npm install && npm run dev` 可在 3001 端口启动 Express 服务
-- [ ] `GET /api/health` 返回 200
-- [ ] `server/.env.example` 含 `PORT` `AI_API_KEY` `AI_BASE_URL` `AI_MODEL` `AI_REQUEST_TIMEOUT_MS`，`.env` 已被 `.gitignore` 忽略
-- [ ] 缺失 `AI_API_KEY` 时后端启动打印告警，生成请求返回 500 与 `"AI 服务未配置"`
-- [ ] `POST /api/recipes/generate` 接收食材 + 偏好，返回 2-3 个候选菜谱，每个含菜名、emoji、简介、步骤（含每步时间）、总时间
-- [ ] 每个候选菜谱含辅助信息：难度（1-5）、趣味度（1-5）、热量、标签、营养预估；缺失字段被默认值补齐
-- [ ] 食材为空 / 缺失时返回 400 `"请至少选择一种食材"`，不调用 AI
-- [ ] 食材数量超过 20 返回 400 `"食材数量超出上限"`
-- [ ] 食材名含非法字符（非中文 / 英文 / 数字）返回 400
-- [ ] 偏好值不在白名单内返回 400
-- [ ] AI 调用失败（超时 / 限流 / 非预期内容）返回 500 友好提示，不向前端泄露堆栈
-- [ ] 生成的菜谱候选被写入内存，供反馈接口校验存在性
-- [ ] `POST /api/recipes/feedback` 接收 `recipeId` `liked` `comment`，成功返回 `{ success: true }`
-- [ ] 反馈接口对不存在的 `recipeId` 返回 400 `RECIPE_NOT_FOUND` 与 `"菜谱不存在或已过期"`
-- [ ] 前端"生成菜谱"按钮接入真实后端调用，加载态禁用且不可重复点击
-- [ ] 生成失败展示错误提示与"重试"按钮，重试可重新发起请求
-- [ ] 前端展示多候选卡片（菜名 + emoji + 总时间 + 难度 + 标签），点击可切换详情
-- [ ] 菜谱详情展示完整步骤（编号 + 描述 + 每步时间）、食材用量、总时间、辅助信息
-- [ ] 反馈区支持点赞 / 不点赞（互斥切换）+ 文字评价提交，成功后展示已提交态
-- [ ] 切换候选菜谱时反馈区状态重置为新菜谱未提交态
-- [ ] 前后端同时启动 dev server，`/api/recipes/generate` 请求经 Vite proxy 正常到达后端
-- [ ] 菜谱卡片与详情页沿用 Apple-inspired 设计令牌，步骤时间用 ⏱️ 点缀，难度 / 趣味度用星级或徽章展示
-- [ ] 窄屏（≤832px）下候选卡片单列、详情步骤可读、反馈区操作可点
-- [ ] 加载 / 错误状态通过 aria-live 播报，可访问性符合预期
+- [x] 仓库目录结构调整为 `frontend/` + `server/` 并列，根目录保留 `docs/` `.trae/` `.gitignore` `README.md`
+- [x] `frontend/` 下执行 `npm install && npm run dev` 可正常启动，原食材输入与偏好功能行为不变
+- [x] `frontend/vite.config.ts` 配置 `/api` 代理到 `http://localhost:3001`
+- [x] `server/` 下执行 `npm install && npm run dev` 可在 3001 端口启动 Express 服务
+- [x] `GET /api/health` 返回 200
+- [x] `server/.env.example` 含 `PORT` `AI_API_KEY` `AI_BASE_URL` `AI_MODEL` `AI_REQUEST_TIMEOUT_MS`，`.env` 已被 `.gitignore` 忽略
+- [x] 缺失 `AI_API_KEY` 时后端启动打印告警，生成请求返回 500 与 `"AI 服务未配置"`
+- [x] `POST /api/recipes/generate` 接收食材 + 偏好，返回 2-3 个候选菜谱，每个含菜名、emoji、简介、步骤（含每步时间）、总时间
+- [x] 每个候选菜谱含辅助信息：难度（1-5）、趣味度（1-5）、热量、标签、营养预估；缺失字段被默认值补齐
+- [x] 食材为空 / 缺失时返回 400 `"请至少选择一种食材"`，不调用 AI
+- [x] 食材数量超过 20 返回 400 `"食材数量超出上限"`
+- [x] 食材名含非法字符（非中文 / 英文 / 数字）返回 400
+- [x] 偏好值不在白名单内返回 400
+- [x] AI 调用失败（超时 / 限流 / 非预期内容）返回 500 友好提示，不向前端泄露堆栈
+- [x] 生成的菜谱候选被写入内存，供反馈接口校验存在性
+- [x] `POST /api/recipes/feedback` 接收 `recipeId` `liked` `comment`，成功返回 `{ success: true }`
+- [x] 反馈接口对不存在的 `recipeId` 返回 400 `RECIPE_NOT_FOUND` 与 `"菜谱不存在或已过期"`
+- [x] 前端"生成菜谱"按钮接入真实后端调用，加载态禁用且不可重复点击
+- [x] 生成失败展示错误提示与"重试"按钮，重试可重新发起请求
+- [x] 前端展示多候选卡片（菜名 + emoji + 总时间 + 难度 + 标签），点击可切换详情
+- [x] 菜谱详情展示完整步骤（编号 + 描述 + 每步时间）、食材用量、总时间、辅助信息
+- [x] 反馈区支持点赞 / 不点赞（互斥切换）+ 文字评价提交，成功后展示已提交态
+- [x] 切换候选菜谱时反馈区状态重置为新菜谱未提交态
+- [x] 前后端同时启动 dev server，`/api/recipes/generate` 请求经 Vite proxy 正常到达后端
+- [x] 菜谱卡片与详情页沿用 Apple-inspired 设计令牌，步骤时间用 ⏱️ 点缀，难度 / 趣味度用星级或徽章展示
+- [x] 窄屏（≤832px）下候选卡片单列、详情步骤可读、反馈区操作可点
+- [x] 加载 / 错误状态通过 aria-live 播报，可访问性符合预期
+
+> 验证说明：1-7、10-14、17-19、24、26-27 通过 curl 与浏览器运行时验证；8-9、15-16、20-23、25 通过代码审查 + 编译验证（前后端 build 均 exit 0）。AI 成功路径（实际生成菜谱并展示）需配置真实 `AI_API_KEY` 后方可端到端验证，当前代码已完整实现。
